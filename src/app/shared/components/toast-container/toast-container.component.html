@@ -1,0 +1,8 @@
+<div class="toast-container" aria-live="polite">
+  @for (t of toastService.items(); track t.id) {
+    <div class="toast" [class]="'toast-' + t.type" (click)="toastService.dismiss(t.id)">
+      <span class="toast-message">{{ t.message }}</span>
+      <button type="button" class="toast-close" aria-label="Close">&times;</button>
+    </div>
+  }
+</div>

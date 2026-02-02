@@ -1,0 +1,104 @@
+<div class="page-header">
+  <h1 class="page-title">Promotions</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Promotion</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (promotions().length === 0) {
+  <app-empty-state title="No promotions" message="Create a promotion to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Discount</th>
+          <th>Start</th>
+          <th>End</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of promotions(); track p.id) {
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.code ?? '—' }}</td>
+            <td>{{ p.discountType }} {{ p.discountValue }}</td>
+            <td>{{ p.startDate ?? '—' }}</td>
+            <td>{{ p.endDate ?? '—' }}</td>
+            <td>{{ p.active !== false ? 'Yes' : 'No' }}</td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="openEdit(p)">Edit</button>
+              <button type="button" class="btn-link danger" (click)="confirmDeletePromotion(p)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [totalElements]="totalElements()"
+    [size]="size"
+    (pageChange)="onPageChange($event)"
+  />
+}
+
+@if (showModal() === 'create') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Promotion</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label>Name</label><input formControlName="name" /></div>
+        <div class="form-group"><label>Description</label><input formControlName="description" /></div>
+        <div class="form-group"><label>Code</label><input formControlName="code" /></div>
+        <div class="form-group"><label>Discount Type</label><select formControlName="discountType"><option value="PERCENTAGE">PERCENTAGE</option><option value="FIXED">FIXED</option></select></div>
+        <div class="form-group"><label>Discount Value</label><input formControlName="discountValue" type="number" /></div>
+        <div class="form-group"><label>Start Date</label><input formControlName="startDate" type="date" /></div>
+        <div class="form-group"><label>End Date</label><input formControlName="endDate" type="date" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Edit Promotion</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onUpdate()">
+        <div class="form-group"><label>Name</label><input formControlName="name" /></div>
+        <div class="form-group"><label>Description</label><input formControlName="description" /></div>
+        <div class="form-group"><label>Code</label><input formControlName="code" /></div>
+        <div class="form-group"><label>Discount Type</label><select formControlName="discountType"><option value="PERCENTAGE">PERCENTAGE</option><option value="FIXED">FIXED</option></select></div>
+        <div class="form-group"><label>Discount Value</label><input formControlName="discountValue" type="number" /></div>
+        <div class="form-group"><label>Start Date</label><input formControlName="startDate" type="date" /></div>
+        <div class="form-group"><label>End Date</label><input formControlName="endDate" type="date" /></div>
+        <div class="form-group"><label><input type="checkbox" formControlName="active" /> Active</label></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDelete()"
+  title="Delete promotion"
+  message="Are you sure you want to delete this promotion?"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirm)="onDelete()"
+  (cancel)="confirmDelete.set(null)"
+/>

@@ -1,0 +1,99 @@
+<div class="page-header">
+  <h1 class="page-title">Vehicles</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Vehicle</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (vehicles().length === 0) {
+  <app-empty-state title="No vehicles" message="Create a vehicle to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Make</th>
+          <th>Model</th>
+          <th>Year</th>
+          <th>VIN</th>
+          <th>License Plate</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of vehicles(); track v.id) {
+          <tr>
+            <td>{{ v.make ?? '—' }}</td>
+            <td>{{ v.model ?? '—' }}</td>
+            <td>{{ v.year ?? '—' }}</td>
+            <td>{{ v.vin ?? '—' }}</td>
+            <td>{{ v.licensePlate ?? '—' }}</td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="openEdit(v)">Edit</button>
+              <button type="button" class="btn-link danger" (click)="confirmDeleteVehicle(v)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [totalElements]="totalElements()"
+    [size]="size"
+    (pageChange)="onPageChange($event)"
+  />
+}
+
+@if (showModal() === 'create') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Vehicle</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label>Make</label><input formControlName="make" /></div>
+        <div class="form-group"><label>Model</label><input formControlName="model" /></div>
+        <div class="form-group"><label>Year</label><input formControlName="year" type="number" /></div>
+        <div class="form-group"><label>VIN</label><input formControlName="vin" /></div>
+        <div class="form-group"><label>License Plate</label><input formControlName="licensePlate" /></div>
+        <div class="form-group"><label>User ID</label><input formControlName="userId" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Edit Vehicle</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onUpdate()">
+        <div class="form-group"><label>Make</label><input formControlName="make" /></div>
+        <div class="form-group"><label>Model</label><input formControlName="model" /></div>
+        <div class="form-group"><label>Year</label><input formControlName="year" type="number" /></div>
+        <div class="form-group"><label>VIN</label><input formControlName="vin" /></div>
+        <div class="form-group"><label>License Plate</label><input formControlName="licensePlate" /></div>
+        <div class="form-group"><label>User ID</label><input formControlName="userId" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDelete()"
+  title="Delete vehicle"
+  message="Are you sure you want to delete this vehicle?"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirm)="onDelete()"
+  (cancel)="confirmDelete.set(null)"
+/>

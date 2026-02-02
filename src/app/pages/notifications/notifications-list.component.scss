@@ -1,0 +1,82 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.filter-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid $color-border;
+  border-radius: $border-radius;
+  font-size: $font-size-sm;
+  min-width: 200px;
+}
+
+.btn {
+  padding: 0.5rem 1rem;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  border-radius: $border-radius;
+  border: none;
+  cursor: pointer;
+  &.btn-primary {
+    background: $color-primary;
+    color: #fff;
+    &:hover:not(:disabled) {
+      background: $color-primary-hover;
+    }
+  }
+}
+
+.loading, .error {
+  margin: 0;
+  font-size: $font-size-sm;
+}
+.error {
+  color: $color-danger;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  @include card;
+}
+
+.data-table {
+  @include table-base;
+}
+
+tr.unread {
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: $font-size-sm;
+  color: $color-primary;
+  cursor: pointer;
+  &.danger {
+    color: $color-danger;
+  }
+}

@@ -1,0 +1,39 @@
+<nav class="sidebar-nav" [class.expanded]="expanded()">
+  <a routerLink="/admin/dashboard" class="sidebar-brand" (click)="expanded.set(false)">MotoCare Admin</a>
+  <button type="button" class="sidebar-toggle" (click)="toggle()" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-list">
+    @for (item of navItems; track item.route) {
+      @if (item.children) {
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link nav-link-parent"
+            [class.expanded]="expandedProducts()"
+            (click)="toggleProducts()"
+          >
+            {{ item.label }}
+          </button>
+          @if (expandedProducts()) {
+            <ul class="nav-sublist">
+              @for (child of item.children; track child.route) {
+                <li>
+                  <a routerLink="{{ child.route }}" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="nav-link nav-sublink">
+                    {{ child.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      } @else {
+        <li class="nav-item">
+          <a routerLink="{{ item.route }}" routerLinkActive="active" class="nav-link">
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    }
+  </ul>
+</nav>

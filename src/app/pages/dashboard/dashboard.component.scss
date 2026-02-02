@@ -1,0 +1,47 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.dashboard {
+  max-width: 1200px;
+}
+
+.page-title {
+  margin: 0 0 1.5rem;
+  font-size: $font-size-xl;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.loading, .error-msg, .placeholder-note {
+  margin: 0 0 1rem;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+.error-msg {
+  color: $color-danger;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  @include card;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.stat-label {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}

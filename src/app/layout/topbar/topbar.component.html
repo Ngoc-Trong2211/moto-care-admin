@@ -1,0 +1,7 @@
+<div class="topbar-inner">
+  <h1 class="topbar-title">Admin</h1>
+  <div class="topbar-actions">
+    <span class="user-info">{{ auth.user()?.username ?? 'User' }}</span>
+    <button type="button" class="btn-logout" (click)="auth.logout()">Logout</button>
+  </div>
+</div>

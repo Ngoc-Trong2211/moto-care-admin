@@ -1,0 +1,16 @@
+@use '../../../styles/variables' as *;
+
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.filter-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid $color-border;
+  border-radius: $border-radius;
+  font-size: $font-size-sm;
+  min-width: 200px;
+}

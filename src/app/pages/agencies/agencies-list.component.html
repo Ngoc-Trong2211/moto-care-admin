@@ -1,0 +1,100 @@
+<div class="page-header">
+  <h1 class="page-title">Agencies</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Agency</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (agencies().length === 0) {
+  <app-empty-state title="No agencies" message="Create an agency to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Code</th>
+          <th>Address</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of agencies(); track a.id) {
+          <tr>
+            <td>{{ a.name }}</td>
+            <td>{{ a.code ?? '—' }}</td>
+            <td>{{ a.address ?? '—' }}</td>
+            <td>
+              <app-status-badge [status]="a.active !== false ? 'ACTIVE' : 'INACTIVE'" />
+            </td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="openEdit(a)">Edit</button>
+              <button type="button" class="btn-link" (click)="toggleActive(a)">
+                {{ a.active === false ? 'Activate' : 'Deactivate' }}
+              </button>
+              <button type="button" class="btn-link danger" (click)="confirmDeleteAgency(a)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [totalElements]="totalElements()"
+    [size]="size"
+    (pageChange)="onPageChange($event)"
+  />
+}
+
+@if (showModal() === 'create') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Agency</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label for="c-name">Name</label><input id="c-name" formControlName="name" /></div>
+        <div class="form-group"><label for="c-code">Code</label><input id="c-code" formControlName="code" /></div>
+        <div class="form-group"><label for="c-address">Address</label><input id="c-address" formControlName="address" /></div>
+        <div class="form-group"><label for="c-phone">Phone</label><input id="c-phone" formControlName="phone" /></div>
+        <div class="form-group"><label for="c-email">Email</label><input id="c-email" formControlName="email" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Edit Agency</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onUpdate()">
+        <div class="form-group"><label for="e-name">Name</label><input id="e-name" formControlName="name" /></div>
+        <div class="form-group"><label for="e-code">Code</label><input id="e-code" formControlName="code" /></div>
+        <div class="form-group"><label for="e-address">Address</label><input id="e-address" formControlName="address" /></div>
+        <div class="form-group"><label for="e-phone">Phone</label><input id="e-phone" formControlName="phone" /></div>
+        <div class="form-group"><label for="e-email">Email</label><input id="e-email" formControlName="email" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDelete()"
+  title="Delete agency"
+  message="Are you sure you want to delete this agency?"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirm)="onDelete()"
+  (cancel)="confirmDelete.set(null)"
+/>

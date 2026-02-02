@@ -1,0 +1,47 @@
+@use '../../../styles/variables' as *;
+
+.topbar-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: $color-bg-topbar;
+  border-bottom: 1px solid $color-border;
+  box-shadow: $shadow-sm;
+}
+
+.topbar-title {
+  margin: 0;
+  font-size: $font-size-lg;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-info {
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+.btn-logout {
+  padding: 0.375rem 0.75rem;
+  font-size: $font-size-sm;
+  font-weight: 500;
+  color: $color-text;
+  background: $color-bg;
+  border: 1px solid $color-border;
+  border-radius: $border-radius;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover {
+    background: $color-border;
+    border-color: $color-text-muted;
+  }
+}

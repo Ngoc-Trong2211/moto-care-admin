@@ -1,0 +1,127 @@
+<div class="page-header">
+  <h1 class="page-title">Users</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create User</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (users().length === 0) {
+  <app-empty-state title="No users" message="Create a user to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of users(); track u.id) {
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email ?? '—' }}</td>
+            <td>
+              <app-status-badge [status]="u.enabled !== false ? 'ACTIVE' : 'INACTIVE'" />
+            </td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="openEdit(u)">Edit</button>
+              <button type="button" class="btn-link" (click)="openPassword(u)">Change password</button>
+              @if (u.enabled !== false) {
+                <button type="button" class="btn-link danger" (click)="confirmDisableUser(u)">Disable</button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (showModal() === 'create') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create User</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group">
+          <label for="c-username">Username</label>
+          <input id="c-username" formControlName="username" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="c-email">Email</label>
+          <input id="c-email" formControlName="email" type="email" />
+        </div>
+        <div class="form-group">
+          <label for="c-password">Password</label>
+          <input id="c-password" formControlName="password" type="password" />
+        </div>
+        <div class="form-group">
+          <label for="c-roles">Roles (comma-separated)</label>
+          <input id="c-roles" formControlName="roles" type="text" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Edit User</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onUpdate()">
+        <div class="form-group">
+          <label for="e-username">Username</label>
+          <input id="e-username" formControlName="username" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="e-email">Email</label>
+          <input id="e-email" formControlName="email" type="email" />
+        </div>
+        <div class="form-group">
+          <label for="e-roles">Roles (comma-separated)</label>
+          <input id="e-roles" formControlName="roles" type="text" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'password') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Change Password</h2>
+      <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()">
+        <div class="form-group">
+          <label for="pw-new">New password</label>
+          <input id="pw-new" formControlName="newPassword" type="password" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDisable()"
+  title="Disable user"
+  message="Are you sure you want to disable this user?"
+  confirmLabel="Disable"
+  [danger]="true"
+  (confirm)="onDisable()"
+  (cancel)="confirmDisable.set(null)"
+/>

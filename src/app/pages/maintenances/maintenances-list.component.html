@@ -1,0 +1,100 @@
+<div class="page-header">
+  <h1 class="page-title">Maintenance</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Maintenance</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (maintenances().length === 0) {
+  <app-empty-state title="No maintenances" message="Create a maintenance record to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Vehicle ID</th>
+          <th>Type ID</th>
+          <th>Description</th>
+          <th>Performed At</th>
+          <th>Mileage</th>
+          <th>Cost</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of maintenances(); track m.id) {
+          <tr>
+            <td>{{ m.vehicleId }}</td>
+            <td>{{ m.maintenanceTypeId ?? '—' }}</td>
+            <td>{{ m.description ?? '—' }}</td>
+            <td>{{ m.performedAt ?? '—' }}</td>
+            <td>{{ m.mileage ?? '—' }}</td>
+            <td>{{ m.cost != null ? (m.cost | number) : '—' }}</td>
+            <td class="actions">
+              <button type="button" class="btn-link" (click)="openEdit(m)">Edit</button>
+              <button type="button" class="btn-link danger" (click)="confirmDeleteMaintenance(m)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [totalElements]="totalElements()"
+    [size]="size"
+    (pageChange)="onPageChange($event)"
+  />
+}
+
+@if (showModal() === 'create') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Maintenance</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label>Vehicle ID</label><input formControlName="vehicleId" /></div>
+        <div class="form-group"><label>Maintenance Type ID</label><input formControlName="maintenanceTypeId" /></div>
+        <div class="form-group"><label>Description</label><input formControlName="description" /></div>
+        <div class="form-group"><label>Performed At</label><input formControlName="performedAt" type="datetime-local" /></div>
+        <div class="form-group"><label>Mileage</label><input formControlName="mileage" type="number" /></div>
+        <div class="form-group"><label>Cost</label><input formControlName="cost" type="number" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showModal() === 'edit') {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Edit Maintenance</h2>
+      <form [formGroup]="editForm" (ngSubmit)="onUpdate()">
+        <div class="form-group"><label>Maintenance Type ID</label><input formControlName="maintenanceTypeId" /></div>
+        <div class="form-group"><label>Description</label><input formControlName="description" /></div>
+        <div class="form-group"><label>Performed At</label><input formControlName="performedAt" type="datetime-local" /></div>
+        <div class="form-group"><label>Mileage</label><input formControlName="mileage" type="number" /></div>
+        <div class="form-group"><label>Cost</label><input formControlName="cost" type="number" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDelete()"
+  title="Delete maintenance"
+  message="Are you sure you want to delete this maintenance record?"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirm)="onDelete()"
+  (cancel)="confirmDelete.set(null)"
+/>

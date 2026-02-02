@@ -1,0 +1,91 @@
+<div class="page-header">
+  <h1 class="page-title">Maintenance Reminders</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Reminder</button>
+</div>
+
+<div class="filter-bar">
+  <input
+    type="text"
+    [ngModel]="vehicleIdFilter()"
+    (ngModelChange)="onVehicleIdChange($event)"
+    placeholder="Vehicle ID"
+    class="filter-input"
+  />
+  <button type="button" class="btn btn-primary" (click)="search()">List by vehicle</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (reminders().length === 0) {
+  <app-empty-state
+    title="No reminders"
+    message="Enter a vehicle ID and click List by vehicle, or create a reminder."
+  />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Vehicle ID</th>
+          <th>Type ID</th>
+          <th>Due Date</th>
+          <th>Due Mileage</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of reminders(); track r.id) {
+          <tr>
+            <td>{{ r.vehicleId }}</td>
+            <td>{{ r.maintenanceTypeId ?? '—' }}</td>
+            <td>{{ r.dueDate ?? '—' }}</td>
+            <td>{{ r.dueMileage ?? '—' }}</td>
+            <td>
+              <app-status-badge [status]="r.status ?? 'PENDING'" />
+            </td>
+            <td class="actions">
+              @if (r.status !== 'COMPLETED') {
+                <button type="button" class="btn-link" (click)="updateStatus(r, 'COMPLETED')">Mark completed</button>
+              }
+              @if (r.status !== 'DISMISSED') {
+                <button type="button" class="btn-link" (click)="updateStatus(r, 'DISMISSED')">Dismiss</button>
+              }
+              <button type="button" class="btn-link danger" (click)="confirmDeleteReminder(r)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (showModal()) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Reminder</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label>Vehicle ID</label><input formControlName="vehicleId" /></div>
+        <div class="form-group"><label>Maintenance Type ID</label><input formControlName="maintenanceTypeId" /></div>
+        <div class="form-group"><label>Due Date</label><input formControlName="dueDate" type="date" /></div>
+        <div class="form-group"><label>Due Mileage</label><input formControlName="dueMileage" type="number" /></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<app-confirm-dialog
+  [visible]="!!confirmDelete()"
+  title="Delete reminder"
+  message="Are you sure you want to delete this reminder?"
+  confirmLabel="Delete"
+  [danger]="true"
+  (confirm)="onDelete()"
+  (cancel)="confirmDelete.set(null)"
+/>

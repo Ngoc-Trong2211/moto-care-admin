@@ -1,0 +1,25 @@
+@use '../../../../styles/variables' as *;
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.empty-icon {
+  font-size: 2.5rem;
+  color: $color-border;
+  margin-bottom: 0.5rem;
+}
+
+.empty-title {
+  margin: 0 0 0.25rem;
+  font-size: $font-size-lg;
+  font-weight: 600;
+  color: $color-text;
+}
+
+.empty-message {
+  margin: 0;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}

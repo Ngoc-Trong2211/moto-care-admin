@@ -1,0 +1,22 @@
+@if (visible()) {
+  <div class="overlay" (click)="cancel.emit()">
+    <div class="dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <h3 class="dialog-title">{{ title() }}</h3>
+      <p class="dialog-message">{{ message() }}</p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()">
+          {{ cancelLabel() }}
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-danger]="danger()"
+          [class.btn-primary]="!danger()"
+          (click)="onConfirm()"
+        >
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,92 @@
+<div class="page-header">
+  <h1 class="page-title">Orders</h1>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">Create Order</button>
+</div>
+
+@if (loading()) {
+  <p class="loading">Loading…</p>
+} @else if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (orders().length === 0) {
+  <app-empty-state title="No orders" message="Create an order to get started." />
+} @else {
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User ID</th>
+          <th>Status</th>
+          <th>Total</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of orders(); track o.id) {
+          <tr>
+            <td>{{ o.id }}</td>
+            <td>{{ o.userId ?? '—' }}</td>
+            <td>
+              <app-status-badge [status]="o.status ?? 'PENDING'" />
+            </td>
+            <td>{{ o.totalAmount != null ? (o.totalAmount | number) : '—' }}</td>
+            <td>
+              <button type="button" class="btn-link" (click)="openStatus(o)">Update status</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-pagination
+    [page]="page()"
+    [totalPages]="totalPages()"
+    [totalElements]="totalElements()"
+    [size]="size"
+    (pageChange)="onPageChange($event)"
+  />
+}
+
+@if (showCreateModal()) {
+  <div class="modal-overlay" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Create Order</h2>
+      <form [formGroup]="createForm" (ngSubmit)="onCreate()">
+        <div class="form-group"><label>User ID</label><input formControlName="userId" /></div>
+        <div class="form-group">
+          <label>Items (productId quantity price per line or comma-separated)</label>
+          <textarea formControlName="items" rows="3"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showStatusModal()) {
+  <div class="modal-overlay" (click)="closeModals()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h2>Update Order Status</h2>
+      <form [formGroup]="statusForm" (ngSubmit)="onStatusUpdate()">
+        <div class="form-group">
+          <label>Status</label>
+          <select formControlName="status">
+            <option value="PENDING">PENDING</option>
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="PROCESSING">PROCESSING</option>
+            <option value="SHIPPED">SHIPPED</option>
+            <option value="DELIVERED">DELIVERED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
